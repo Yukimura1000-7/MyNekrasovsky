@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:NekrasovskyAPP.Converters"
+             x:Class="NekrasovskyAPP.Pages.WorkReportsPage"
+             BackgroundColor="{StaticResource BackgroundDark}">
+    
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:IsStringNotEmptyConverter x:Key="IsStringNotEmpty" />
+            <converters:IsNullConverter x:Key="IsNullConverter" />
+            <converters:IsNotNullConverter x:Key="IsNotNullConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Clicked="OnRefreshClicked" />
+        <ToolbarItem x:Name="StartWorkToolbarItem"
+                     Text="Начать работу"
+                     Clicked="OnStartWorkClicked" />
+    </ContentPage.ToolbarItems>
+    
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,4,0,12">
+            <VerticalStackLayout>
+                <Label Text="Рабочие отчеты"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}" />
+                <Label Text="Учет рабочего времени"
+                       FontSize="12"
+                       TextColor="{StaticResource Gray500}" />
+            </VerticalStackLayout>
+            <Border Grid.Column="1"
+                    BackgroundColor="{StaticResource CardReports}"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    StrokeThickness="0"
+                    VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Label Text="📊" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
+            </Border>
+        </Grid>
+
+        <!-- Work Reports List -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsLoading}"
+                     Refreshing="OnRefreshing">
+            <CollectionView x:Name="WorkReportsCollectionView"
+                            ItemsSource="{Binding WorkReports}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Spacing="12">
+                        <Border BackgroundColor="{StaticResource BackgroundCard}"
+                                WidthRequest="80"
+                                HeightRequest="80"
+                                StrokeThickness="0">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="20"/>
+                            </Border.StrokeShape>
+                            <Label Text="📋" FontSize="36" HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="Нет отчетов"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Gray400}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Начните работу, чтобы создать отчет"
+                               FontSize="13"
+                               TextColor="{StaticResource Gray500}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="{StaticResource BackgroundCard}"
+                                StrokeThickness="0"
+                                Margin="0,0,0,10"
+                                Padding="16">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16"/>
+                            </Border.StrokeShape>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border Grid.Column="0"
+                                        BackgroundColor="{StaticResource CardReports}"
+                                        WidthRequest="48"
+                                        HeightRequest="48"
+                                        StrokeThickness="0"
+                                        VerticalOptions="Start">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="12"/>
+                                    </Border.StrokeShape>
+                                    <Label Text="📊" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                    <Label Text="{Binding DisplayTitle}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource White}" />
+                                    <HorizontalStackLayout Spacing="16">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="▶"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource Success}" />
+                                            <Label Text="{Binding DisplayStartTime}"
+                                                   FontSize="13"
+                                                   TextColor="{StaticResource Gray400}" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Spacing="4"
+                                                               IsVisible="{Binding FinishWork, Converter={StaticResource IsNotNullConverter}}">
+                                            <Label Text="■"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource Error}" />
+                                            <Label Text="{Binding DisplayFinishTime}"
+                                                   FontSize="13"
+                                                   TextColor="{StaticResource Gray400}" />
+                                        </HorizontalStackLayout>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Note}"
+                                           FontSize="12"
+                                           TextColor="{StaticResource Gray500}"
+                                           IsVisible="{Binding Note, Converter={StaticResource IsStringNotEmpty}}"
+                                           LineBreakMode="TailTruncation" />
+                                    <Button Text="Завершить работу"
+                                            Clicked="OnFinishWorkClicked"
+                                            BackgroundColor="{StaticResource Warning}"
+                                            TextColor="{StaticResource White}"
+                                            CornerRadius="10"
+                                            HeightRequest="40"
+                                            FontSize="13"
+                                            Margin="0,6,0,0"
+                                            IsVisible="{Binding FinishWork, Converter={StaticResource IsNullConverter}}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="📥 Скачать отчет"
+                                            Clicked="OnDownloadReportClicked"
+                                            BackgroundColor="{StaticResource Primary}"
+                                            TextColor="{StaticResource White}"
+                                            CornerRadius="10"
+                                            HeightRequest="40"
+                                            FontSize="13"
+                                            Margin="0,6,0,0"
+                                            IsVisible="{Binding FinishWork, Converter={StaticResource IsNotNullConverter}}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Loading Indicator -->
+        <ActivityIndicator Grid.Row="1"
+                           IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           Color="{StaticResource Primary}"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center" />
+
+        <!-- Error Message -->
+        <Border Grid.Row="2"
+                BackgroundColor="#33EF4444"
+                StrokeThickness="0"
+                Padding="12,8"
+                IsVisible="{Binding ErrorMessage, Converter={StaticResource IsStringNotEmpty}}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="8"/>
+            </Border.StrokeShape>
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{StaticResource Error}"
+                   FontSize="13"
+                   HorizontalTextAlignment="Center" />
+        </Border>
+    </Grid>
+    
+</ContentPage>
